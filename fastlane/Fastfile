@@ -7,6 +7,7 @@
 #   fastlane mac release              # build_signed -> notarize_release を一括実行
 
 require "fileutils"
+require "json"
 
 default_platform(:mac)
 
@@ -15,6 +16,8 @@ TEAM_ID = "FZ35ZF3CZV"
 PROJECT_ROOT = File.expand_path("..", __dir__)
 DEFAULT_ASC_KEY_PATH = File.expand_path("~/Documents/apple_cert/AuthKey_7LK8SRK8KU.p8")
 DEFAULT_ASC_KEY_ID = "7LK8SRK8KU"
+DEFAULT_NOTARY_PROFILE = "systeminformer-notary"
+DEFAULT_LOCAL_NOTARY_CONFIG = File.expand_path("~/.config/systeminformer/notary-auth.json")
 
 # キーチェーンから有効期限が最新の Developer ID 証明書 SHA-1 を取得する
 def current_signing_identity
@@ -22,7 +25,13 @@ def current_signing_identity
      SIGNING_IDENTITY, log: false).strip
 end
 
-# notarytool 用の認証引数（キーチェーンプロファイル優先、なければ App Store Connect API Key）を組み立てる
+# 指定名の notarytool キーチェーンプロファイルが利用可能か確認する
+def notary_profile_available?(profile)
+  system("xcrun", "notarytool", "history", "--keychain-profile", profile,
+         out: File::NULL, err: File::NULL)
+end
+
+# notarytool 用の認証引数（明示プロファイル -> 環境変数 -> キーチェーン -> ローカル専用設定 JSON）を組み立てる
 def notarytool_auth_args
   profile = ENV["NOTARY_KEYCHAIN_PROFILE"]
   if profile && !profile.empty?
@@ -32,20 +41,40 @@ def notarytool_auth_args
     return args
   end
 
-  api_key = ENV["APPLE_API_KEY"]
-  api_key = DEFAULT_ASC_KEY_PATH if (api_key.nil? || api_key.empty?) && File.exist?(DEFAULT_ASC_KEY_PATH)
-  api_key_id = ENV["APPLE_API_KEY_ID"]
-  api_key_id = DEFAULT_ASC_KEY_ID if api_key_id.nil? || api_key_id.empty?
   api_issuer = ENV["APPLE_API_ISSUER"] || ENV["ASC_ISSUER_ID"]
-
-  if api_key.nil? || api_key.empty? || !File.exist?(api_key)
-    UI.user_error!("App Store Connect API Key (.p8) が見つかりません。環境変数 APPLE_API_KEY を指定してください。")
+  if api_issuer && !api_issuer.empty?
+    api_key = ENV["APPLE_API_KEY"]
+    api_key = DEFAULT_ASC_KEY_PATH if (api_key.nil? || api_key.empty?) && File.exist?(DEFAULT_ASC_KEY_PATH)
+    api_key_id = ENV["APPLE_API_KEY_ID"]
+    api_key_id = DEFAULT_ASC_KEY_ID if api_key_id.nil? || api_key_id.empty?
+    if api_key.nil? || api_key.empty? || !File.exist?(api_key)
+      UI.user_error!("App Store Connect API Key (.p8) が見つかりません。環境変数 APPLE_API_KEY を指定してください。")
+    end
+    return ["--key", api_key, "--key-id", api_key_id, "--issuer", api_issuer]
   end
-  if api_issuer.nil? || api_issuer.empty?
-    UI.user_error!("App Store Connect の Issuer ID が未設定です。環境変数 APPLE_API_ISSUER（または NOTARY_KEYCHAIN_PROFILE）を設定してください。")
+
+  # 環境変数が未指定なら、キーチェーンプロファイルを優先確認する
+  if notary_profile_available?(DEFAULT_NOTARY_PROFILE)
+    UI.message("キーチェーンプロファイル '#{DEFAULT_NOTARY_PROFILE}' を自動使用します")
+    return ["--keychain-profile", DEFAULT_NOTARY_PROFILE]
   end
 
-  ["--key", api_key, "--key-id", api_key_id, "--issuer", api_issuer]
+  # リポジトリ外のローカル専用設定ファイル (~/.config/systeminformer/notary-auth.json) から自動読込
+  if File.exist?(DEFAULT_LOCAL_NOTARY_CONFIG)
+    cfg = JSON.parse(File.read(DEFAULT_LOCAL_NOTARY_CONFIG))
+    key = cfg["key"]
+    key_id = cfg["id"]
+    issuer = cfg["issuer"]
+    if key && File.exist?(key) && key_id && !key_id.empty? && issuer && !issuer.empty?
+      UI.message("ローカル公証設定 (~/.config/systeminformer/notary-auth.json) を自動使用します")
+      return ["--key", key, "--key-id", key_id, "--issuer", issuer]
+    end
+  end
+
+  UI.user_error!(
+    "公証認証情報が見つかりません。環境変数 APPLE_API_ISSUER を設定するか、" \
+    "#{DEFAULT_LOCAL_NOTARY_CONFIG} またはキーチェーンプロファイル '#{DEFAULT_NOTARY_PROFILE}' を用意してください。"
+  )
 end
 
 platform :mac do
