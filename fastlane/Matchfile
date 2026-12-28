@@ -1,0 +1,8 @@
+# Matchfile - Fastlane match による Developer ID 証明書管理設定
+
+git_url("https://github.com/ryuya0124/Apple_Certificates")
+storage_mode("git")
+type("developer_id")
+app_identifier(["com.ryuya0124.systeminformer"])
+team_id("FZ35ZF3CZV")
+platform("macos")

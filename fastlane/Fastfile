@@ -1,0 +1,199 @@
+# Fastfile - System Informer for macOS の Developer ID 署名・公証・配布物生成レーン
+#
+# 主な実行例:
+#   fastlane mac setup_certificates   # match で Developer ID 証明書をセットアップ
+#   fastlane mac build_signed         # Developer ID + Hardened Runtime で Release ビルド＆署名検証
+#   fastlane mac notarize_release     # Apple 公証 + Staple + 公証済み ZIP / DMG 生成
+#   fastlane mac release              # build_signed -> notarize_release を一括実行
+
+require "fileutils"
+
+default_platform(:mac)
+
+SIGNING_IDENTITY = "Developer ID Application: ryuya watanabe (FZ35ZF3CZV)"
+TEAM_ID = "FZ35ZF3CZV"
+PROJECT_ROOT = File.expand_path("..", __dir__)
+DEFAULT_ASC_KEY_PATH = File.expand_path("~/Documents/apple_cert/AuthKey_7LK8SRK8KU.p8")
+DEFAULT_ASC_KEY_ID = "7LK8SRK8KU"
+
+# キーチェーンから有効期限が最新の Developer ID 証明書 SHA-1 を取得する
+def current_signing_identity
+  sh("/usr/bin/ruby", File.join(PROJECT_ROOT, "fastlane", "select-signing-identity.rb"),
+     SIGNING_IDENTITY, log: false).strip
+end
+
+# notarytool 用の認証引数（キーチェーンプロファイル優先、なければ App Store Connect API Key）を組み立てる
+def notarytool_auth_args
+  profile = ENV["NOTARY_KEYCHAIN_PROFILE"]
+  if profile && !profile.empty?
+    args = ["--keychain-profile", profile]
+    keychain = ENV["NOTARY_KEYCHAIN"]
+    args += ["--keychain", keychain] if keychain && !keychain.empty?
+    return args
+  end
+
+  api_key = ENV["APPLE_API_KEY"]
+  api_key = DEFAULT_ASC_KEY_PATH if (api_key.nil? || api_key.empty?) && File.exist?(DEFAULT_ASC_KEY_PATH)
+  api_key_id = ENV["APPLE_API_KEY_ID"]
+  api_key_id = DEFAULT_ASC_KEY_ID if api_key_id.nil? || api_key_id.empty?
+  api_issuer = ENV["APPLE_API_ISSUER"] || ENV["ASC_ISSUER_ID"]
+
+  if api_key.nil? || api_key.empty? || !File.exist?(api_key)
+    UI.user_error!("App Store Connect API Key (.p8) が見つかりません。環境変数 APPLE_API_KEY を指定してください。")
+  end
+  if api_issuer.nil? || api_issuer.empty?
+    UI.user_error!("App Store Connect の Issuer ID が未設定です。環境変数 APPLE_API_ISSUER（または NOTARY_KEYCHAIN_PROFILE）を設定してください。")
+  end
+
+  ["--key", api_key, "--key-id", api_key_id, "--issuer", api_issuer]
+end
+
+platform :mac do
+  desc "match で管理している Developer ID 証明書をインストール"
+  lane :setup_certificates do
+    if ENV["CI"]
+      keychain_name = "ci_keychain"
+      keychain_password = ENV.fetch("MATCH_PASSWORD")
+      keychain_path = File.expand_path("~/Library/Keychains/#{keychain_name}-db")
+
+      create_keychain(
+        name: keychain_name,
+        password: keychain_password,
+        default_keychain: true,
+        unlock: true,
+        timeout: 3600,
+        lock_when_sleeps: false,
+        add_to_search_list: true
+      )
+      match(
+        type: "developer_id",
+        platform: "macos",
+        readonly: true,
+        skip_provisioning_profiles: true,
+        keychain_name: keychain_name,
+        keychain_password: keychain_password
+      )
+      sh("security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k '#{keychain_password}' '#{keychain_path}'")
+    else
+      match(
+        type: "developer_id",
+        platform: "macos",
+        readonly: true,
+        skip_provisioning_profiles: true
+      )
+    end
+  end
+
+  desc "Developer ID + Hardened Runtime + Timestamp で Release ビルド＆署名検証"
+  lane :build_signed do |options|
+    archs = options[:archs] || ENV["SI_ARCHS"] || "arm64"
+    identity = current_signing_identity
+    derived_data = File.join(PROJECT_ROOT, "DerivedData")
+    app_path = File.join(derived_data, "Build", "Products", "Release", "SystemInformer.app")
+    helper_path = File.join(app_path, "Contents", "Library", "LaunchServices", "com.ryuya0124.systeminformer.helper")
+    app_entitlements = File.join(PROJECT_ROOT, "Resources", "Entitlements", "SystemInformer.entitlements")
+    helper_entitlements = File.join(PROJECT_ROOT, "Resources", "Entitlements", "SystemInformerHelper.entitlements")
+
+    Dir.chdir(PROJECT_ROOT) do
+      sh("xcodegen", "generate") if system("which xcodegen >/dev/null 2>&1")
+      sh(
+        "xcodebuild",
+        "-project", "SystemInformer.xcodeproj",
+        "-scheme", "SystemInformer",
+        "-configuration", "Release",
+        "-derivedDataPath", derived_data,
+        "ARCHS=#{archs}",
+        "ONLY_ACTIVE_ARCH=NO",
+        "DEVELOPMENT_TEAM=#{TEAM_ID}",
+        "CODE_SIGN_STYLE=Manual",
+        "CODE_SIGN_IDENTITY=#{identity}",
+        "ENABLE_HARDENED_RUNTIME=YES",
+        "OTHER_CODE_SIGN_FLAGS=--timestamp",
+        "clean", "build"
+      )
+
+      # 内側（SMAppService 特権ヘルパー）→ 外側（アプリ本体）の順で Hardened Runtime + Timestamp を確実に適用
+      sh(
+        "codesign", "--force", "--options", "runtime", "--timestamp",
+        "--entitlements", helper_entitlements,
+        "--sign", identity, helper_path
+      )
+      sh(
+        "codesign", "--force", "--options", "runtime", "--timestamp",
+        "--entitlements", app_entitlements,
+        "--sign", identity, app_path
+      )
+
+      # 厳格な署名・Hardened Runtime 検証
+      sh("codesign", "--verify", "--strict", "--verbose=2", helper_path)
+      sh("codesign", "--verify", "--deep", "--strict", "--verbose=2", app_path)
+      UI.success("Developer ID 署名ビルドが完了しました: #{app_path}")
+    end
+  end
+
+  desc "Apple 公証（Notarization）・Staple・公証済み ZIP / DMG の生成と検証"
+  lane :notarize_release do |options|
+    version = options[:version] || ENV["SI_RELEASE_VERSION"] || "v2026.12.28-macos.1"
+    archs = options[:archs] || ENV["SI_ARCHS"] || "arm64"
+    arch_suffix = archs.include?(" ") ? "universal" : archs
+    identity = current_signing_identity
+    auth_args = notarytool_auth_args
+
+    derived_data = File.join(PROJECT_ROOT, "DerivedData")
+    app_path = File.join(derived_data, "Build", "Products", "Release", "SystemInformer.app")
+    dist_dir = File.join(PROJECT_ROOT, "dist")
+    notarize_zip = File.join(dist_dir, "SystemInformer-notarization.zip")
+    final_zip = File.join(dist_dir, "SystemInformer-#{version}-#{arch_suffix}.zip")
+    dmg_staging = File.join(dist_dir, "dmg-staging")
+    final_dmg = File.join(dist_dir, "SystemInformer-#{version}-#{arch_suffix}.dmg")
+
+    UI.user_error!("署名済みアプリが見つかりません: #{app_path}（先に fastlane mac build_signed を実行してください）") unless File.directory?(app_path)
+
+    FileUtils.mkdir_p(dist_dir)
+    Dir.chdir(PROJECT_ROOT) do
+      # 1. アプリ本体を ZIP 化して Apple 公証へ提出
+      FileUtils.rm_f(notarize_zip)
+      sh("ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", app_path, notarize_zip)
+      sh("xcrun", "notarytool", "submit", notarize_zip, *auth_args, "--wait")
+
+      # 2. 公証チケットをアプリ本体へ Staple して検証
+      sh("xcrun", "stapler", "staple", app_path)
+      sh("xcrun", "stapler", "validate", app_path)
+      sh("spctl", "--assess", "--type", "execute", "--verbose=2", app_path)
+      FileUtils.rm_f(notarize_zip)
+
+      # 3. Staple 済みのアプリから最終配布用 ZIP を作成
+      FileUtils.rm_f(final_zip)
+      sh("ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", app_path, final_zip)
+
+      # 4. 配布用 DMG を作成し、DMG 自体も署名・公証・Staple・Gatekeeper 検証
+      FileUtils.rm_rf(dmg_staging)
+      FileUtils.mkdir_p(dmg_staging)
+      FileUtils.cp_r(app_path, dmg_staging)
+      FileUtils.ln_s("/Applications", File.join(dmg_staging, "Applications"))
+      FileUtils.rm_f(final_dmg)
+      sh(
+        "hdiutil", "create",
+        "-volname", "System Informer",
+        "-srcfolder", dmg_staging,
+        "-ov", "-format", "UDZO",
+        final_dmg
+      )
+      sh("codesign", "--force", "--timestamp", "--sign", identity, final_dmg)
+      sh("codesign", "--verify", "--strict", "--verbose=2", final_dmg)
+      sh("xcrun", "notarytool", "submit", final_dmg, *auth_args, "--wait")
+      sh("xcrun", "stapler", "staple", final_dmg)
+      sh("xcrun", "stapler", "validate", final_dmg)
+      sh("spctl", "--assess", "--type", "open", "--context", "context:primary-signature", "--verbose=2", final_dmg)
+      FileUtils.rm_rf(dmg_staging)
+
+      UI.success("公証・Staple 完了:\n  ZIP: #{final_zip}\n  DMG: #{final_dmg}")
+    end
+  end
+
+  desc "Developer ID 署名ビルドから公証・DMG/ZIP 生成まで一括実行"
+  lane :release do |options|
+    build_signed(options)
+    notarize_release(options)
+  end
+end

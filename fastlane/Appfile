@@ -1,0 +1,4 @@
+# Appfile - System Informer for macOS の識別情報とチーム設定
+
+app_identifier("com.ryuya0124.systeminformer")
+team_id("FZ35ZF3CZV")

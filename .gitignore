@@ -1,6 +1,8 @@
 # Xcode / Swift
 build/
+dist/
 DerivedData/
+fastlane/report.xml
 .build/
 .swiftpm/
 *.xcuserdata
