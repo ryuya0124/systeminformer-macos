@@ -1,0 +1,24 @@
+name: Cross-Platform Parity Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  schedule:
+    # 毎日 JST 09:00 に Windows 版との機能差・契約ズレを自動監視
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  parity:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout macOS repo
+        uses: actions/checkout@v4
+
+      - name: Run automated feature parity check against Windows repo
+        run: |
+          python3 tools/parity/check_parity.py \
+            --platform macos \
+            --peer-url https://raw.githubusercontent.com/ryuya0124/systeminformer/codex/group-sorted-processes/parity/feature-parity.json \
+            --strict-peer

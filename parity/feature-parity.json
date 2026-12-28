@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "project": "systeminformer-cross-platform-parity",
+  "repositories": {
+    "windows": "ryuya0124/systeminformer",
+    "macos": "ryuya0124/systeminformer-macos"
+  },
+  "tabs": {
+    "topRow": [
+      {
+        "id": "startup_apps",
+        "key": "Startup Apps",
+        "windowsAnchor": "plugins/ExtendedTools/startuptab.c",
+        "macosAnchor": "Sources/SystemInformerApp/UI/Tabs/StartupAppsTabView.swift"
+      },
+      {
+        "id": "devices",
+        "key": "Devices",
+        "windowsAnchor": "SystemInformer/mwpgdev.c",
+        "macosAnchor": "Sources/SystemInformerApp/UI/Tabs/DevicesTabView.swift"
+      }
+    ],
+    "bottomRow": [
+      {
+        "id": "processes",
+        "key": "Processes",
+        "windowsAnchor": "SystemInformer/mwpgproc.c",
+        "macosAnchor": "Sources/SystemInformerApp/UI/Tabs/ProcessesTabView.swift"
+      },
+      {
+        "id": "services",
+        "key": "Services",
+        "windowsAnchor": "SystemInformer/mwpgsrv.c",
+        "macosAnchor": "Sources/SystemInformerApp/UI/Tabs/ServicesTabView.swift"
+      },
+      {
+        "id": "network",
+        "key": "Network",
+        "windowsAnchor": "SystemInformer/mwpgnet.c",
+        "macosAnchor": "Sources/SystemInformerApp/UI/Tabs/NetworkTabView.swift"
+      },
+      {
+        "id": "disk",
+        "key": "Disk",
+        "windowsAnchor": "plugins/ExtendedTools/disktab.c",
+        "macosAnchor": "Sources/SystemInformerApp/UI/Tabs/DiskTabView.swift"
+      },
+      {
+        "id": "firewall",
+        "key": "Firewall",
+        "windowsAnchor": "plugins/ExtendedTools/fwtab.c",
+        "macosAnchor": "Sources/SystemInformerApp/UI/Tabs/FirewallTabView.swift"
+      },
+      {
+        "id": "app_history",
+        "key": "App history",
+        "windowsAnchor": "plugins/ExtendedTools/apphistory.c",
+        "macosAnchor": "Sources/SystemInformerApp/UI/Tabs/AppHistoryTabView.swift"
+      },
+      {
+        "id": "ssd_writes",
+        "key": "SSD Writes",
+        "windowsAnchor": "plugins/ExtendedTools/ssdwrite.c",
+        "macosAnchor": "Sources/SystemInformerApp/UI/Tabs/SsdWritesTabView.swift"
+      }
+    ]
+  },
+  "processTable": {
+    "groupByWindowedApps": true,
+    "twoLineHeaderTotals": true,
+    "columns": [
+      "name",
+      "pid",
+      "cpu",
+      "io_total",
+      "ram_ws",
+      "commit",
+      "gpu_vram",
+      "user_name"
+    ]
+  },
+  "performanceView": {
+    "twoPaneDefaultOpen": true,
+    "sidebarOrder": [
+      "cpu",
+      "memory",
+      "disk",
+      "network",
+      "gpu"
+    ],
+    "aggregateHiddenByDefault": true,
+    "rightClickAggregateToggle": true,
+    "gpuMultiGraphLayout": "2x2",
+    "dragPauseOptimization": true,
+    "backgroundThreadSeparation": true
+  },
+  "ssdWriteTracker": {
+    "appendIntervalMinutes": 30,
+    "appendOnlyStorage": true,
+    "nvmeSmartOfflineReconciliation": true,
+    "perDiskDailyAndPerAppBreakdown": true
+  },
+  "defaults": {
+    "EnableThemeSupport": 1,
+    "ThemeMode": 0,
+    "TaskManagerColors": 1,
+    "HideOnClose": 0,
+    "SysInfoShowAggregateSections": 0
+  },
+  "themePalette": {
+    "dark": {
+      "windowBackground": "#121212",
+      "windowBackground2": "#1A1A1A",
+      "windowForeground": "#1C1C1C",
+      "highlight": "#343434",
+      "selectionBlue": "#1E3248",
+      "groupBoxBorder": "#2D2D2D",
+      "textPrimary": "#FFFFFF",
+      "textSecondary": "#A8A8A8",
+      "textDisabled": "#9B9B9B",
+      "categoryHeaderBackground": "#182C44",
+      "categoryHeaderText": "#87C8FF",
+      "sidebarAccentPill": "#4CC2FF",
+      "graphCpuPrimary": "#38A8E8",
+      "graphCpuSecondary": "#74CCFF",
+      "graphMemoryPrimary": "#B86BE6",
+      "graphMemorySecondary": "#4CC2FF",
+      "graphDiskPrimary": "#52C45A",
+      "graphDiskSecondary": "#2FA88E",
+      "graphNetworkPrimary": "#E09638",
+      "graphNetworkSecondary": "#F2B866",
+      "graphGpuPrimary": "#38A8E8",
+      "graphGpuSecondary": "#74CCFF"
+    },
+    "light": {
+      "windowBackground": "#FFFFFF",
+      "windowBackground2": "#F3F3F3",
+      "windowForeground": "#EFEFEF",
+      "highlight": "#DFDFDF",
+      "selectionBlue": "#E5F1FB",
+      "groupBoxBorder": "#D0D0D0",
+      "textPrimary": "#1A1A1A",
+      "textSecondary": "#5A5A5A",
+      "textDisabled": "#888888",
+      "categoryHeaderBackground": "#E8F3FF",
+      "categoryHeaderText": "#005A9E",
+      "sidebarAccentPill": "#0067C0",
+      "graphCpuPrimary": "#117DBB",
+      "graphCpuSecondary": "#0B5A8A",
+      "graphMemoryPrimary": "#8B12AE",
+      "graphMemorySecondary": "#0078D4",
+      "graphDiskPrimary": "#4D9A2A",
+      "graphDiskSecondary": "#2E7D6B",
+      "graphNetworkPrimary": "#C67617",
+      "graphNetworkSecondary": "#A85E0E",
+      "graphGpuPrimary": "#117DBB",
+      "graphGpuSecondary": "#0B5A8A"
+    }
+  },
+  "localization": {
+    "languages": [
+      "ar", "cs", "de", "en", "es", "fr", "hi", "id", "it", "ja", "ko",
+      "ms", "pl", "pt-BR", "pt-PT", "ro", "ru", "tr", "vi", "zh-CN", "zh-HK", "zh-TW"
+    ],
+    "requiredKeys": [
+      "Processes",
+      "Services",
+      "Network",
+      "Disk",
+      "Firewall",
+      "App history",
+      "SSD Writes",
+      "Startup Apps",
+      "Devices",
+      "System Information",
+      "CPU",
+      "Memory",
+      "GPU",
+      "Apps",
+      "Background processes",
+      "Refresh",
+      "Options"
+    ]
+  }
+}
