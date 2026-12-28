@@ -23,6 +23,7 @@
 		348CBE88811B11BB85E163E1 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4836A8368C7BD8AC347982F /* Metal.framework */; };
 		36ABBC219AAA30A15FAE44FC /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B92D74E63834F4AD1349EF /* AppSettings.swift */; };
 		45090240A407AF1198669804 /* FirewallProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F7D8D8DC5528BAC7B0B2ABF /* FirewallProvider.swift */; };
+		47BCD2E0C35CFEF0AA582395 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CF8A8F08C9A8EC6FBBD9A727 /* Assets.xcassets */; };
 		47D3B5F1F5DEEED116B87136 /* com.ryuya0124.systeminformer.helper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 10F8E6A78280AA8B94A69321 /* com.ryuya0124.systeminformer.helper */; settings = {ATTRIBUTES = (); }; };
 		4A494499D86758EF129F758B /* ProcessPropertiesWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A262C7B831B84E968ECA9EB9 /* ProcessPropertiesWindowController.swift */; };
 		4CFA5A36601DA09DF124B779 /* FirewallTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54DA0DED089F56CB84934990 /* FirewallTabView.swift */; };
@@ -33,6 +34,7 @@
 		5AC464E69961871584BA1072 /* AppMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6314F987D066C964235ADF1 /* AppMain.swift */; };
 		5CBB14E238F728D7A53CDB83 /* StyledControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E54058229F1D2A31ECA1CED /* StyledControls.swift */; };
 		6D27B4AEA47D4C10DC4F4082 /* HelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CD7E3640095503771FF16F1 /* HelperProtocol.swift */; };
+		71C41FA00FB5814F77A2A4BB /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = AEB41896366FF6C0F7FFEED1 /* AppIcon.icns */; };
 		71D606AE4DBD1A871E087270 /* ProcessActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 941D85884BF8D9C5FA734AFD /* ProcessActions.swift */; };
 		73C3C2D819C0E266556DBA26 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 84A6B7778758572C590B288A /* CoreGraphics.framework */; };
 		7F5AED510954E11987FEDE15 /* DevicesTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AEAD047F56F01999CD260FD /* DevicesTabView.swift */; };
@@ -139,11 +141,13 @@
 		A262C7B831B84E968ECA9EB9 /* ProcessPropertiesWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessPropertiesWindowController.swift; sourceTree = "<group>"; };
 		A4856FDA9FDB4A3D0998C4B0 /* DevicePropertyProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicePropertyProvider.swift; sourceTree = "<group>"; };
 		A880A3599BA005A196BAC24E /* PerformanceContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceContent.swift; sourceTree = "<group>"; };
+		AEB41896366FF6C0F7FFEED1 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		B0AC730E7A3AE52E1FEA81D7 /* LaunchdAndStartupProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchdAndStartupProvider.swift; sourceTree = "<group>"; };
 		B2E76AC8D45A1F9ECC0BDAC0 /* PrivilegedHelperManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivilegedHelperManager.swift; sourceTree = "<group>"; };
 		BBD65489C5E2D8C8A5BA4C57 /* MacMessages.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = MacMessages.json; sourceTree = "<group>"; };
 		BBE6D74CAA9ADE0AE7B0BCFE /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		BE8FC262C8FC8A7531A4BA8C /* SsdWriteTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SsdWriteTracker.swift; sourceTree = "<group>"; };
+		CF8A8F08C9A8EC6FBBD9A727 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D6314F987D066C964235ADF1 /* AppMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMain.swift; sourceTree = "<group>"; };
 		D9392FDA5B602AC5F4878CA9 /* SystemInformer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SystemInformer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB2E374277B718CF829456F3 /* AppHistoryTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppHistoryTabView.swift; sourceTree = "<group>"; };
@@ -188,6 +192,8 @@
 		098C38D60623EA0CE40DD4EA /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				AEB41896366FF6C0F7FFEED1 /* AppIcon.icns */,
+				CF8A8F08C9A8EC6FBBD9A727 /* Assets.xcassets */,
 				FC056385637DC8687036B07F /* Localization */,
 				BBD65489C5E2D8C8A5BA4C57 /* MacMessages.json */,
 				CD1D045261F3A4387F08C899 /* LaunchDaemons */,
@@ -489,6 +495,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				71C41FA00FB5814F77A2A4BB /* AppIcon.icns in Resources */,
+				47BCD2E0C35CFEF0AA582395 /* Assets.xcassets in Resources */,
 				59114F44697E382A75401068 /* Localization in Resources */,
 				1AFC0DD011C1B562ADB508B9 /* MacMessages.json in Resources */,
 			);
@@ -794,6 +802,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Resources/Entitlements/SystemInformer.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_KEY_CFBundleIconFile = AppIcon;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "ログイン項目の一覧取得と変更にシステムイベントを使用します。";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
@@ -814,6 +823,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Resources/Entitlements/SystemInformer.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_KEY_CFBundleIconFile = AppIcon;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "ログイン項目の一覧取得と変更にシステムイベントを使用します。";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;

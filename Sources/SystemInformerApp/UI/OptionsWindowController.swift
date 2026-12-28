@@ -99,9 +99,21 @@ final class OptionsWindowController: NSWindowController {
         update(.checking)
         Task {
             do {
-                if remove { try await PrivilegedHelperManager.shared.unregister() }
-                else { try await PrivilegedHelperManager.shared.register() }
-            } catch { showError(error.localizedDescription, window: window) }
+                if remove {
+                    try await PrivilegedHelperManager.shared.unregister()
+                } else {
+                    try await PrivilegedHelperManager.shared.register()
+                }
+            } catch {
+                // SMAppService.daemon.register() は初回に「承認待ち」へ登録したうえで EPERM を投げるのが macOS 仕様。
+                // 状態が .requiresApproval に遷移していればエラー扱いせず、システム設定のログイン項目を開く。
+                let latestStatus = await PrivilegedHelperManager.shared.status
+                if !remove && latestStatus == .requiresApproval {
+                    SMAppService.openSystemSettingsLoginItems()
+                } else {
+                    showError(error.localizedDescription, window: window)
+                }
+            }
             checkHelper?()
         }
     }

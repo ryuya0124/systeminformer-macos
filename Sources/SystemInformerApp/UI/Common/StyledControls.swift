@@ -74,12 +74,15 @@ final class ActionButton: NSButton {
     var handler: (() -> Void)?
     var isPill = false
     var isTab = false
+    private let isToggle: Bool
     var selectedTab = false { didSet { needsDisplay = true } }
     init(_ title: String, symbol: String? = nil, toggle: Bool = false, action: @escaping () -> Void) {
+        self.isToggle = toggle
         super.init(frame: .zero)
         self.title = title
         handler = action
-        if toggle { setButtonType(.toggle) }
+        // 通常ボタンは押下後にオン状態（青いトグル表示）が残らないよう瞬間押下型にする。
+        setButtonType(toggle ? .toggle : .momentaryPushIn)
         if let symbol {
             image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
             imagePosition = title.isEmpty ? .imageOnly : .imageLeading
@@ -94,13 +97,18 @@ final class ActionButton: NSButton {
     }
 
     required init?(coder: NSCoder) { fatalError() }
-    @objc private func performAction() { handler?(); needsDisplay = true }
+    @objc private func performAction() {
+        if !isToggle && !isPill { state = .off }
+        handler?()
+        needsDisplay = true
+    }
     override var intrinsicContentSize: NSSize {
         let text = (title as NSString).size(withAttributes: [.font: font ?? NSFont.systemFont(ofSize: 12)]).width
         return NSSize(width: ceil(text) + (image == nil ? 16 : 36), height: 26)
     }
     override func draw(_ dirtyRect: NSRect) {
-        let selected = isTab ? selectedTab : state == .on
+        // タブ選択・明示的トグル・接続状態ピル以外は青ハイライト状態にしない。
+        let selected = isTab ? selectedTab : ((isToggle || isPill) && state == .on)
         (isHighlighted ? palette.highlight : selected ? palette.selectionBlue : palette.windowForeground).color.setFill()
         let radius: CGFloat = isPill ? bounds.height / 2 : isTab ? 0 : 4
         NSBezierPath(roundedRect: bounds.insetBy(dx: 0, dy: 0.5), xRadius: radius, yRadius: radius).fill()
