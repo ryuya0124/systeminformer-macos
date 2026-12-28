@@ -78,8 +78,7 @@ final class OptionsWindowController: NSWindowController {
             check("Show aggregate sections", value: settings.sysInfoShowAggregateSections, action: #selector(toggleAggregates))
         ], spacing: 10))
         helperText = label("", secondary: true)
-        let approvals = ActionButton(L("Login items")) { SMAppService.openSystemSettingsLoginItems() }
-        let helper = GroupBox(L("Privileged helper"), horizontal([helperText, spacer(), registration, approvals]))
+        let helper = GroupBox(L("Privileged helper"), horizontal([helperText, spacer(), registration]))
         let done = ActionButton(L("Close")) { [weak self] in self?.close() }
         let content = NSView()
         content.pin(vertical([general, performance, helper, spacer(), horizontal([spacer(), done])], spacing: 12), inset: 16)
@@ -104,15 +103,10 @@ final class OptionsWindowController: NSWindowController {
                 } else {
                     try await PrivilegedHelperManager.shared.register()
                 }
+            } catch HelperInstallError.cancelled {
+                // ユーザーが管理者認証をキャンセルした場合はエラーを表示せず元に戻す。
             } catch {
-                // SMAppService.daemon.register() は初回に「承認待ち」へ登録したうえで EPERM を投げるのが macOS 仕様。
-                // 状態が .requiresApproval に遷移していればエラー扱いせず、システム設定のログイン項目を開く。
-                let latestStatus = await PrivilegedHelperManager.shared.status
-                if !remove && latestStatus == .requiresApproval {
-                    SMAppService.openSystemSettingsLoginItems()
-                } else {
-                    showError(error.localizedDescription, window: window)
-                }
+                showError(error.localizedDescription, window: window)
             }
             checkHelper?()
         }
