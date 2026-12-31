@@ -69,3 +69,9 @@ xcodebuild -project SystemInformer.xcodeproj -scheme SystemInformer -configurati
 
 - 本プロジェクトは [Winsider Seminars & Solutions, Inc.](https://github.com/winsiderss/systeminformer) の **System Informer** および [AoSankaku/systeminformer](https://github.com/AoSankaku/systeminformer) の UI 設計・多言語カタログをベースとした非公式の macOS ネイティブポートです。
 - ライセンスは [LICENSE.txt](LICENSE.txt) を参照してください。
+
+## 開発を応援する
+
+このプロジェクトが役に立ったら、[GitHub Sponsors](https://github.com/sponsors/ryuya0124) で開発を応援していただけるとうれしいです。
+
+[![開発を応援する](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)
