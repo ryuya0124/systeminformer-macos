@@ -8,6 +8,12 @@
     </h6>
 </p>
 
+<p align="center">
+  <a href="https://github.com/ryuya0124/systeminformer-macos/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ryuya0124/systeminformer-macos?style=flat-square&amp;color=e0a500"></a>
+  <a href="https://github.com/ryuya0124/systeminformer-macos/releases"><img alt="GitHub release downloads" src="https://img.shields.io/github/downloads/ryuya0124/systeminformer-macos/total?style=flat-square&amp;color=007ec6"></a>
+  <a href="https://github.com/ryuya0124/systeminformer-macos/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/ryuya0124/systeminformer-macos?style=flat-square&amp;color=2da44e"></a>
+</p>
+
 ## 兄弟リポジトリ（Windows / macOS 相互リンク & 自動パリティ管理）
 
 | プラットフォーム | リポジトリ | 実装技術 |
